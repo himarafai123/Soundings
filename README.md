@@ -1,5 +1,5 @@
 # Soundings
-[Live Interactive Demo](https://soundings-alpha.vercel.app} 
+[Live Interactive Demo](https://soundings-alpha.vercel.app)
 
 ![Highland Mist landscape](static/art/ella.webp)
 
