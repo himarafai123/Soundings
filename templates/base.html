@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Studio{% endblock %} | Soundings</title>
+  <link rel="stylesheet" href="{% static 'site.css' %}">
+  <script src="{% static 'site.js' %}" defer></script>
+</head>
+<body>
+{% include 'icons.html' %}
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="{% url 'home' %}"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Soundings</a>
+    <nav>
+      <a href="{% url 'home' %}" {% if request.resolver_match.url_name in 'home detail save update' %}aria-current="page"{% endif %}>Studio</a>
+      <a href="{% url 'library' %}" {% if page %}aria-current="page"{% endif %}>My mixes</a>
+    </nav>
+    <div class="actions">
+      {% if user.is_authenticated %}
+        <span class="username">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="outline">Sign out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Sign in</a>
+        <a class="btn" href="{% url 'register' %}">Sign up</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main class="wrap">
+{% for message in messages %}<p class="toast" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

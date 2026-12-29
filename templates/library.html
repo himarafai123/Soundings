@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My mixes{% endblock %}
+{% block content %}
+<div class="toolbar"><h1>My mixes</h1><a class="btn" href="{% url 'home' %}">New mix</a></div>
+<div class="grid">
+{% for mix in page %}
+<article class="saved">
+  <a href="{% url 'detail' mix.pk %}">
+    <img src="{% static 'art/' %}{{ mix.scene }}.webp" alt="">
+    <strong>{{ mix.name }}</strong><small>{{ mix.get_scene_display }} · {{ mix.updated|date:"M j, Y" }}</small>
+  </a>
+  <button class="plain" aria-label="Delete {{ mix.name }}" data-open="delete-{{ mix.pk }}"><svg><use href="#i-trash-2"/></svg></button>
+  <dialog id="delete-{{ mix.pk }}" aria-label="Confirm deletion">
+    <h2>Delete this mix?</h2><p>{{ mix.name }} will be permanently removed.</p>
+    <form action="{% url 'remove' mix.pk %}" method="post">{% csrf_token %}
+      <button class="danger">Delete mix</button><button type="button" class="plain cancel">Cancel</button>
+    </form>
+  </dialog>
+</article>
+{% empty %}
+<div class="panel empty"><h2>Your library is empty</h2><p>Choose a landscape, set the sound levels and select Save mix.</p><a class="btn" href="{% url 'home' %}">Open studio</a></div>
+{% endfor %}
+</div>
+<div class="tools">
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endblock %}

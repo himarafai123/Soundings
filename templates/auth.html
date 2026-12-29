@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{% if signup %}Sign up{% else %}Sign in{% endif %}{% endblock %}
+{% block content %}
+<div class="panel">
+  <h1>{% if signup %}Create an account{% else %}Welcome back{% endif %}</h1>
+  <p>Keep your favourite soundscapes in one place.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>{% if signup %}Sign up{% else %}Sign in{% endif %}</button>
+  </form>
+  {% if signup %}<a href="{% url 'login' %}">Already registered? Sign in</a>
+  {% else %}<a href="{% url 'register' %}">New to Soundings? Sign up</a>{% endif %}
+</div>
+{% endblock %}

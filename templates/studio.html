@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<noscript>Enable JavaScript to play the sound mixer.</noscript>
+<section class="hero">
+  {% for key,item in scenes.items %}
+  <img class="landscape {% if forloop.first %}current{% endif %}" data-art="{{ key }}" src="{% static 'art/' %}{{ key }}.webp" alt="">
+  {% endfor %}
+  <div class="copy">
+    <div class="location"><svg><use href="#i-map-pin"/></svg><span id="location">Ella, Sri Lanka</span></div>
+    <h1 id="scene">Highland Mist</h1>
+    <div class="controls">
+      <button id="play"><svg><use href="#i-play"/></svg><span>Play mix</span></button>
+      <button class="glass" data-open="save"><svg><use href="#i-bookmark"/></svg>{% if mix %}Edit mix{% else %}Save mix{% endif %}</button>
+    </div>
+  </div>
+  <button id="choose" class="glass" data-open="scenes"><svg><use href="#i-image"/></svg>Change scene</button>
+</section>
+<div role="status" id="status"></div>
+<section class="mixer">
+  <div class="toolbar">
+    <h2>Sound mixer</h2>
+    <div class="tools">
+      <button class="outline" data-open="timer"><svg><use href="#i-timer"/></svg><span id="clock">Sleep timer</span></button>
+      <button class="plain" id="reset"><svg><use href="#i-rotate-ccw"/></svg>Reset</button>
+    </div>
+  </div>
+  {% if mix %}<p class="editing">Editing <strong>{{ mix.name }}</strong></p>{% endif %}
+  <div class="grid">
+  {% for key,label in sounds.items %}
+    <article class="channel {{ key }}" data-key="{{ key }}" data-url="{% static 'audio/' %}{{ key }}.mp3">
+      <div class="row">
+        <button class="mute" aria-label="Mute {{ label }}"><svg><use/></svg></button>
+        <label for="{{ key }}">{{ label }}</label>
+        <output for="{{ key }}"></output>
+      </div>
+      <input id="{{ key }}" type="range" min="0" max="100">
+    </article>
+  {% endfor %}
+  </div>
+</section>
+<footer><svg><use href="#i-headphones"/></svg>Best enjoyed with headphones</footer>
+<dialog id="scenes" aria-label="Change scene">
+  <button class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2>Change scene</h2>
+  <p>Each scene starts with its own sound levels.</p>
+  {% for key,item in scenes.items %}
+  <button class="option" data-scene="{{ key }}"><img alt="" src="{% static 'art/' %}{{ key }}.webp"><span>{{ item.0 }}<small>{{ item.1 }}</small></span></button>
+  {% endfor %}
+</dialog>
+<dialog id="timer" aria-label="Sleep timer">
+  <button class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2>Sleep timer</h2><p>Fade out and pause when time runs out.</p>
+  <div class="times">
+    <button data-time="5">5 min</button><button data-time="15">15 min</button><button data-time="30">30 min</button><button data-time="60">60 min</button>
+  </div>
+  <button class="plain" data-time="0">Clear timer</button>
+</dialog>
+<dialog id="save" aria-label="Save mix">
+  <button class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  {% if user.is_authenticated %}
+  <h2>{% if mix %}Edit your mix{% else %}Save your mix{% endif %}</h2>
+  <form method="post" action="{% if mix %}{% url 'update' mix.pk %}{% else %}{% url 'save' %}{% endif %}">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Save {% if mix %}changes{% else %}mix{% endif %}</button>
+    {% if mix %}<button class="plain" formaction="{% url 'save' %}">Save a copy</button>{% endif %}
+  </form>
+  {% else %}
+  <h2>Save your mix</h2><p>Sign in to keep this mix in your private library. Your settings will follow you in this tab.</p>
+  <a class="btn remember" href="{% url 'login' %}">Sign in</a>
+  <a class="btn plain remember" href="{% url 'register' %}">Sign up</a>
+  {% endif %}
+</dialog>
+{{ scenes|json_script:"catalog" }}
+{{ initial|json_script:"initial" }}
+<script type="module" src="{% static 'mixer.js' %}"></script>
+{% endblock %}
